@@ -1,0 +1,14 @@
+numpy
+pandas
+matplotlib
+seaborn
+joblib
+umap-learn
+prince
+hdbscan
+optuna
+plotly
+scikit-learn
+ipython
+jupyter
+pyarrow
