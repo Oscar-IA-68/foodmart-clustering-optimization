@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="332" viewBox="0 0 920 332" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Estabilidad de cinco configuraciones de UMAP y HDBSCAN</title>
+<desc id="descripcion">Resultados históricos del notebook 04 para las semillas 42 a 45. Cada barra parte de cero. El mínimo de ARI medio es 0.65 y el máximo de desviación estándar es 0.10. Los ensayos 52, 63, 10 y 18 cumplen ambos criterios. El ensayo 35 excede el máximo de desviación estándar.</desc>
+<rect width="920" height="332" rx="12" fill="#fbfcfe"/>
+<rect x="0.5" y="0.5" width="919" height="331" rx="12" fill="none" stroke="#d2dfe7"/>
+<g font-family="Arial, Liberation Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="25" y="33" fill="#152e43" font-size="18" font-weight="700" text-anchor="start">Ensayo</text>
+<text x="115" y="33" fill="#152e43" font-size="18" font-weight="700" text-anchor="start">Optuna</text>
+<text x="240" y="33" fill="#152e43" font-size="18" font-weight="700" text-anchor="start">ARI medio</text>
+<text x="535" y="33" fill="#152e43" font-size="18" font-weight="700" text-anchor="start">Desviación estándar</text>
+<text x="834" y="33" fill="#152e43" font-size="18" font-weight="700" text-anchor="start">Estable</text>
+<text x="240" y="56" fill="#486076" font-size="15" font-weight="400" text-anchor="start">Mínimo de 0.65</text>
+<text x="535" y="56" fill="#486076" font-size="15" font-weight="400" text-anchor="start">Máximo de 0.10</text>
+<line x1="23" y1="72" x2="897" y2="72" stroke="#dbe4ec" />
+<g id="estudio-100-ensayo-52">
+<text x="54" y="102" fill="#152e43" font-size="18" font-weight="700" text-anchor="middle">52</text>
+<text x="115" y="102" fill="#486076" font-size="17" font-weight="400" text-anchor="start">TPE</text>
+<rect x="240" y="90" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="240" y="90" width="185.144" height="12" rx="3" fill="#08796f"/>
+<text x="505" y="102" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.9901</text>
+<rect x="535" y="90" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="535" y="90" width="7.075" height="12" rx="3" fill="#08796f"/>
+<text x="800" y="102" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.0095</text>
+<text x="862" y="102" fill="#08796f" font-size="18" font-weight="700" text-anchor="middle">Sí</text>
+</g>
+<g id="estudio-100-ensayo-63">
+<text x="54" y="145" fill="#152e43" font-size="18" font-weight="700" text-anchor="middle">63</text>
+<text x="115" y="145" fill="#486076" font-size="17" font-weight="400" text-anchor="start">TPE</text>
+<rect x="240" y="133" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="240" y="133" width="185.111" height="12" rx="3" fill="#08796f"/>
+<text x="505" y="145" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.9899</text>
+<rect x="535" y="133" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="535" y="133" width="7.158" height="12" rx="3" fill="#08796f"/>
+<text x="800" y="145" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.0096</text>
+<text x="862" y="145" fill="#08796f" font-size="18" font-weight="700" text-anchor="middle">Sí</text>
+</g>
+<g id="estudio-35-ensayo-10">
+<text x="54" y="188" fill="#152e43" font-size="18" font-weight="700" text-anchor="middle">10</text>
+<text x="115" y="188" fill="#486076" font-size="17" font-weight="400" text-anchor="start">Aleatorio</text>
+<rect x="240" y="176" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="240" y="176" width="185.099" height="12" rx="3" fill="#08796f"/>
+<text x="505" y="188" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.9898</text>
+<rect x="535" y="176" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="535" y="176" width="7.124" height="12" rx="3" fill="#08796f"/>
+<text x="800" y="188" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.0095</text>
+<text x="862" y="188" fill="#08796f" font-size="18" font-weight="700" text-anchor="middle">Sí</text>
+</g>
+<g id="estudio-100-ensayo-18">
+<text x="54" y="231" fill="#152e43" font-size="18" font-weight="700" text-anchor="middle">18</text>
+<text x="115" y="231" fill="#486076" font-size="17" font-weight="400" text-anchor="start">TPE</text>
+<rect x="240" y="219" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="240" y="219" width="184.553" height="12" rx="3" fill="#08796f"/>
+<text x="505" y="231" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.9869</text>
+<rect x="535" y="219" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="535" y="219" width="6.653" height="12" rx="3" fill="#08796f"/>
+<text x="800" y="231" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.0089</text>
+<text x="862" y="231" fill="#08796f" font-size="18" font-weight="700" text-anchor="middle">Sí</text>
+</g>
+<g id="estudio-100-ensayo-35">
+<text x="54" y="274" fill="#152e43" font-size="18" font-weight="700" text-anchor="middle">35</text>
+<text x="115" y="274" fill="#486076" font-size="17" font-weight="400" text-anchor="start">TPE</text>
+<rect x="240" y="262" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="240" y="262" width="144.761" height="12" rx="3" fill="#08796f"/>
+<text x="505" y="274" fill="#152e43" font-size="18" font-weight="700" text-anchor="end">0.7741</text>
+<rect x="535" y="262" width="187.000" height="12" rx="3" fill="#e6edf3"/>
+<rect x="535" y="262" width="159.233" height="12" rx="3" fill="#b5471c"/>
+<text x="800" y="274" fill="#b5471c" font-size="18" font-weight="700" text-anchor="end">0.2129</text>
+<text x="862" y="274" fill="#b5471c" font-size="18" font-weight="700" text-anchor="middle">No</text>
+</g>
+<line x1="240" y1="290" x2="427" y2="290" stroke="#8496a6" />
+<line x1="361.55" y1="78" x2="361.55" y2="295" stroke="#334e64" stroke-dasharray="3 3" stroke-width="1.5"/>
+<text x="240" y="314" fill="#486076" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<text x="361.55" y="314" fill="#486076" font-size="15" font-weight="700" text-anchor="middle">0.65</text>
+<text x="427" y="314" fill="#486076" font-size="15" font-weight="400" text-anchor="middle">1</text>
+<line x1="535" y1="290" x2="722" y2="290" stroke="#8496a6" />
+<line x1="609.8" y1="78" x2="609.8" y2="295" stroke="#334e64" stroke-dasharray="3 3" stroke-width="1.5"/>
+<text x="535" y="314" fill="#486076" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<text x="609.8" y="314" fill="#486076" font-size="15" font-weight="700" text-anchor="middle">0.10</text>
+<text x="722" y="314" fill="#486076" font-size="15" font-weight="400" text-anchor="middle">0.25</text>
+</g>
+</svg>
