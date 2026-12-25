@@ -1,8 +1,0 @@
-﻿Segmento,Tipo,N_Clientes,% del Total,KPI Clave
-⚠️ Comportamientos Atípicos - Ruido,Observaciones para Auditoría,30,0.05%,"Validez de datos, clasificación manual"
-🔵 Clientes Premium - Alto Valor,Segmento Operativo,"27,751",45.92%,"Retención, ticket promedio, frecuencia"
-🟣 Compradores Ocasionales - Baja Actividad,Microsegmento,"11,799",19.53%,"Tasa de reactivación, churn rate, ticket primer retorno"
-Cluster 2,Desconocido,"1,284",2.12%,N/A
-Cluster 3,Desconocido,"3,000",4.96%,N/A
-Cluster 4,Desconocido,"14,704",24.33%,N/A
-Cluster 5,Desconocido,"1,860",3.08%,N/A
