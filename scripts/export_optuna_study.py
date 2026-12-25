@@ -1,107 +1,118 @@
+"""Reconstruye los tres CSV históricos del notebook 04 desde SQLite, sin entrenar."""
+
+import argparse
+import json
 import sqlite3
+from contextlib import closing
+from io import StringIO
+from pathlib import Path
+
 import pandas as pd
-import os
-import sys
 
-# Paths
-db_path = r"c:\Users\yuvlo\OneDrive\Documentos\Proyectos\Segmentacion_de_clientes\resultados_optimizacion\Optimizador_bayesiano\optuna_umap_hdbscan.db"
-old_study_name = "optuna_umap_hdbscan"
-outdir = r"c:\Users\yuvlo\OneDrive\Documentos\Proyectos\Segmentacion_de_clientes\resultados_optimizacion\Optimizador_bayesiano"
 
-if not os.path.exists(db_path):
-    print("DB_NOT_FOUND", db_path)
-    sys.exit(2)
+CARPETA = Path(__file__).resolve().parents[1] / "resultados_optimizacion" / "Optimizador_bayesiano"
+BASE = CARPETA / "optuna_umap_hdbscan.db"
+ESTUDIO = "optuna_umap_hdbscan"
 
-con = sqlite3.connect(db_path)
-try:
-    cur = con.cursor()
-    cur.execute("SELECT study_id FROM studies WHERE study_name=?", (old_study_name,))
-    row = cur.fetchone()
-    if row is None:
-        print("NO_STUDY", old_study_name)
-        sys.exit(3)
-    study_id = row[0]
 
-    # Inspect tables (debug) and get trials with value (value may be in trial_values)
-    tbls = pd.read_sql_query("SELECT name FROM sqlite_master WHERE type='table'", con)
-    print('TABLES_IN_DB', list(tbls['name']))
-
-    # Build trials dataframe: try to get value from trials, otherwise from trial_values
-    # Inspect trial_values schema
-    cols_tv = pd.read_sql_query("PRAGMA table_info('trial_values')", con)
-    print('TRIAL_VALUES_SCHEMA', cols_tv[['name','type']].to_dict(orient='records'))
-
-    # Use a subquery to fetch one objective value from trial_values (no assumption on column names beyond 'value')
-    sql_trials = (
-        "SELECT t.trial_id, t.state, "
-        "(SELECT tv.value FROM trial_values tv WHERE tv.trial_id = t.trial_id LIMIT 1) AS value, "
-        "t.number FROM trials t WHERE t.study_id=? ORDER BY t.number ASC"
+def leer_estudio(conexion, nombre, cantidad):
+    """Lee los ensayos, sus parámetros internos y los atributos de Optuna 4.8."""
+    ensayos = pd.read_sql_query(
+        """
+        SELECT t.trial_id, t.state, v.value, t.number
+        FROM studies s JOIN trials t USING (study_id)
+        LEFT JOIN trial_values v ON v.trial_id = t.trial_id AND v.objective = 0
+        WHERE s.study_name = ? ORDER BY t.number
+        """,
+        conexion, params=(nombre,), index_col="trial_id",
     )
-    df_trials = pd.read_sql_query(sql_trials, con, params=(study_id,))
+    if (
+        ensayos["number"].tolist() != list(range(cantidad))
+        or not ensayos["state"].eq("COMPLETE").all()
+        or ensayos["value"].isna().any()
+    ):
+        raise ValueError(f"Se esperaban {cantidad} ensayos completos en {nombre}. Revisa la base.")
 
-    # Params
-    df_params = pd.read_sql_query(
-        "SELECT tp.trial_id, tp.param_name, tp.param_value FROM trial_params tp JOIN trials t ON tp.trial_id=t.trial_id WHERE t.study_id=?",
-        con, params=(study_id,)
+    parametros = pd.read_sql_query(
+        """SELECT trial_id, param_name, param_value FROM trial_params
+           JOIN trials USING (trial_id) JOIN studies USING (study_id) WHERE study_name = ?""",
+        conexion, params=(nombre,),
+    ).pivot(index="trial_id", columns="param_name", values="param_value")
+    atributos = pd.read_sql_query(
+        """SELECT trial_id, key, value_json FROM trial_user_attributes
+           JOIN trials USING (trial_id) JOIN studies USING (study_id) WHERE study_name = ?""",
+        conexion, params=(nombre,),
     )
-    if not df_params.empty:
-        df_params_piv = df_params.pivot(index='trial_id', columns='param_name', values='param_value').reset_index()
-    else:
-        df_params_piv = pd.DataFrame()
+    atributos["valor"] = atributos["value_json"].map(json.loads)
+    atributos = atributos.pivot(index="trial_id", columns="key", values="valor")
+    datos = ensayos.join(parametros).join(atributos).reset_index()
+    # min_samples=None es intencional en el estudio de exploración.
+    if datos.drop(columns="min_samples", errors="ignore").isna().any().any():
+        raise ValueError(f"Faltan parámetros o atributos en {nombre}. Revisa la base.")
+    return datos
 
-    # User attrs: inspect schema to find value column
-    cols_attrs = pd.read_sql_query("PRAGMA table_info('trial_user_attributes')", con)
-    print('TRIAL_USER_ATTRS_SCHEMA', cols_attrs[['name','type']].to_dict(orient='records'))
-    # Determine value column name
-    attr_cols = cols_attrs['name'].tolist()
-    if 'value' in attr_cols:
-        val_col = 'value'
-    elif 'value_json' in attr_cols:
-        val_col = 'value_json'
-    else:
-        # fallback to take the last column that's not trial_id or key
-        val_col = [c for c in attr_cols if c not in ('trial_id','key')][-1]
 
-    sql_attrs = f"SELECT ua.trial_id, ua.key, ua.{val_col} as value FROM trial_user_attributes ua JOIN trials t ON ua.trial_id=t.trial_id WHERE t.study_id=?"
-    df_attrs = pd.read_sql_query(sql_attrs, con, params=(study_id,))
-    if not df_attrs.empty:
-        df_attrs_piv = df_attrs.pivot(index='trial_id', columns='key', values='value').reset_index()
-    else:
-        df_attrs_piv = pd.DataFrame()
+def reconstruir(conexion):
+    base = leer_estudio(conexion, ESTUDIO, 100)
+    exploracion = leer_estudio(conexion, ESTUDIO + "_exploracion", 35)
+    # En el primer estudio, el notebook 04 decodifica tres índices categóricos.
+    # En el segundo, espera los valores reales y las columnas trial_id y state vacías.
+    nombres = {
+        "min_cluster_size": "params_min_cluster_size",
+        "n_neighbors": "params_n_neighbors",
+        "min_dist": "user_attrs_min_dist",
+        "min_samples": "user_attrs_min_samples",
+        "n_components": "user_attrs_n_components",
+        "avg_persistence": "user_attrs_avg_persistence",
+        "n_clusters": "user_attrs_n_clusters",
+        "outlier_fraction": "user_attrs_outlier_fraction",
+    }
+    historico = base[[
+        "trial_id", "state", "value", "number", "min_cluster_size", "min_dist",
+        "n_components", "n_neighbors", "avg_persistence", "n_clusters", "outlier_fraction",
+    ]].astype({"n_clusters": int}).rename(columns=nombres)
+    aleatorio = exploracion[[
+        "number", "value", "min_cluster_size", "n_neighbors", "avg_persistence",
+        "min_dist", "min_samples", "n_clusters", "n_components", "outlier_fraction",
+    ]].astype({"min_cluster_size": int, "n_neighbors": int, "n_clusters": int,
+               "n_components": int}).rename(columns=nombres)
+    # La consolidación original leyó de nuevo el CSV de 35 antes de concatenarlo.
+    csv_35 = aleatorio.to_csv(index=False, lineterminator="\n")
+    combinado = pd.concat([pd.read_csv(StringIO(csv_35)), historico], ignore_index=True)
+    return {
+        "optuna_results.csv": csv_35,
+        "optuna_results_100_trials.csv": historico.to_csv(index=False, lineterminator="\n"),
+        "optuna_results_merged.csv": combinado.to_csv(index=False, lineterminator="\n"),
+    }
 
-    # Merge
-    df = df_trials.copy()
-    if not df_params_piv.empty:
-        df = df.merge(df_params_piv, left_on='trial_id', right_on='trial_id', how='left')
-    if not df_attrs_piv.empty:
-        df = df.merge(df_attrs_piv, left_on='trial_id', right_on='trial_id', how='left')
 
-    # Rename columns to match previous CSV style where possible
-    rename_map = {}
-    for col in df.columns:
-        if col not in ['trial_id', 'state', 'value', 'number']:
-            if col in ['min_cluster_size', 'n_neighbors']:
-                rename_map[col] = f'params_{col}'
-            else:
-                rename_map[col] = f'user_attrs_{col}'
-    df = df.rename(columns=rename_map)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=CARPETA,
+                        help="Carpeta de destino. Se conservan los archivos existentes.")
+    destino = parser.parse_args().output_dir
+    if not BASE.is_file():
+        parser.error(f"No se encontró la base de Optuna en {BASE}.")
+    try:
+        with closing(sqlite3.connect(BASE.as_uri() + "?mode=ro", uri=True)) as conexion:
+            archivos = reconstruir(conexion)
+    except (sqlite3.Error, pd.errors.DatabaseError, KeyError, ValueError) as error:
+        parser.error(f"No se pudo reconstruir el histórico de Optuna. {error}")
 
-    out_old = os.path.join(outdir, 'optuna_results_100_trials.csv')
-    df.to_csv(out_old, index=False)
-    print('WROTE_OLD', out_old, len(df))
+    for nombre, texto in archivos.items():
+        ruta = destino / nombre
+        if ruta.exists() and ruta.read_text(encoding="utf-8") != texto:
+            parser.error(f"{ruta} difiere de la exportación. Usa --output-dir con otra carpeta.")
+    destino.mkdir(parents=True, exist_ok=True)
+    for nombre, texto in archivos.items():
+        ruta = destino / nombre
+        if ruta.exists():
+            print(f"Verificado  {ruta}")
+        else:
+            with ruta.open("x", encoding="utf-8", newline="") as archivo:
+                archivo.write(texto)
+            print(f"Creado  {ruta}")
 
-    # Merge with current CSV if exists
-    current_csv = os.path.join(outdir, 'optuna_results.csv')
-    if os.path.exists(current_csv):
-        df_curr = pd.read_csv(current_csv)
-        df_merged = pd.concat([df_curr, df], ignore_index=True)
-        merged_csv = os.path.join(outdir, 'optuna_results_merged.csv')
-        df_merged.to_csv(merged_csv, index=False)
-        print('WROTE_MERGED', merged_csv, len(df_merged))
-    else:
-        print('NO_CURRENT_CSV', current_csv)
 
-finally:
-    con.close()
-
-print('DONE')
+if __name__ == "__main__":
+    main()
