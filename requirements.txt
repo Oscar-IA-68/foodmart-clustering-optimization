@@ -1,14 +1,24 @@
-numpy
-pandas
-matplotlib
-seaborn
-joblib
-umap-learn
-prince
-hdbscan
-optuna
-plotly
-scikit-learn
-ipython
-jupyter
-pyarrow
+# Entorno de reproducción probado con Python 3.12 en Linux.
+# Lectura, preparación y exportación
+numpy==2.4.4
+pandas==3.0.2
+pyarrow==24.0.0
+joblib==1.5.3
+
+# Modelos, reducción de dimensión y búsqueda
+scipy==1.17.1
+scikit-learn==1.8.0
+prince==0.17.0
+numba==0.65.1
+pynndescent==0.8.2
+umap-learn==0.5.12
+hdbscan==0.8.42
+optuna==4.8.0
+
+# Visualización y notebooks
+matplotlib==3.10.8
+seaborn==0.13.2
+plotly==7.3.0
+ipython==9.19.1
+ipykernel==7.4.0
+jupyter==1.1.1
