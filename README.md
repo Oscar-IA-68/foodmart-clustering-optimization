@@ -41,8 +41,8 @@ Seleccioné 21 variables, reduje la dimensionalidad con UMAP y agrupé las líne
 El [ajuste histórico](resultados_optimizacion/Archivos_csv/df_etiquetado.parquet) y la [repetición en Linux](REPRODUCIBILIDAD.md#ajuste-de-referencia) produjeron seis grupos con la semilla 42. El ruido pasó de 30 a 54 líneas y la persistencia media cambió de 0.5097 a 0.4703. Para esta comprobación reutilicé los resultados de las búsquedas y repetí el ajuste de referencia con las codificaciones históricas.
 
 ```bash
-git clone https://github.com/Oscar-IA-68/customer-segmentation-clustering.git
-cd customer-segmentation-clustering
+git clone https://github.com/Oscar-IA-68/foodmart-clustering-optimization.git
+cd foodmart-clustering-optimization
 ```
 
 Sigue la [guía de reproducción](REPRODUCIBILIDAD.md) para configurar Python 3.12, instalar las [dependencias](requirements.txt) y abrir JupyterLab.
