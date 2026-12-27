@@ -66,7 +66,9 @@ python scripts/export_optuna_study.py
 
 Abre `resultados_optimizacion/Optimizador_bayesiano/optuna_umap_hdbscan.db` en modo de solo lectura. Comprueba los estudios de 100 y 35 ensayos, verifica los tres CSV existentes y crea los que falten. Si alguno difiere, se detiene antes de escribir. Para generar una copia separada usa `python scripts/export_optuna_study.py --output-dir copia_optuna`.
 
-El consolidado conserva los códigos categóricos del estudio de 100. La celda 55 los traduce a hiperparámetros antes de ordenar los candidatos. El campo `number` vuelve a empezar en cero en cada estudio.
+La celda 51 cruza el nombre del estudio y el número de ensayo con SQLite en modo de solo lectura para recuperar cada `trial_id`. También traduce los códigos categóricos del estudio de 100 a sus valores reales. Las 135 ejecuciones corresponden a **106 configuraciones distintas** al comparar `min_cluster_size`, `n_neighbors`, `min_dist` y `n_components`.
+
+La tabla de la celda 51 muestra las primeras 25 configuraciones por puntuación de Optuna. Para elegir los candidatos de la prueba de factibilidad, la celda 55 parte de los 135 ensayos, calcula la puntuación técnica y conserva la fila completa del mejor ensayo de cada grupo de similitud.
 
 ## Alcance de la comprobación
 
